@@ -26,16 +26,31 @@ class AttendanceRecord extends Model
         'date' => 'date',
     ];
 
+    /**
+     * この勤怠の持ち主（ユーザー）。
+     *
+     * @return BelongsTo
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * この勤怠の休憩（休憩入の早い順）。
+     *
+     * @return HasMany
+     */
     public function breaks(): HasMany
     {
         return $this->hasMany(AttendanceBreak::class)->orderBy('break_in');
     }
 
+    /**
+     * この勤怠に対する修正申請。
+     *
+     * @return HasMany
+     */
     public function applications(): HasMany
     {
         return $this->hasMany(Application::class);
@@ -43,6 +58,8 @@ class AttendanceRecord extends Model
 
     /**
      * 承認待ちの修正申請（申請休憩付き）を返す。無ければ null。
+     *
+     * @return ?Application 承認待ちの申請（なければ null）
      */
     public function pendingApplication(): ?Application
     {
@@ -73,11 +90,24 @@ class AttendanceRecord extends Model
         $this->save();
     }
 
+    /**
+     * 2つの時刻（H:i:s）の差を分で返す。
+     *
+     * @param  string  $from  開始時刻
+     * @param  string  $to  終了時刻
+     * @return int 数値
+     */
     public static function minutesBetween(string $from, string $to): int
     {
         return (int) Carbon::createFromTimeString($from)->diffInMinutes(Carbon::createFromTimeString($to), false);
     }
 
+    /**
+     * 分を「HH:MM:00」形式の時刻文字列に変換する。
+     *
+     * @param  int  $minutes  分
+     * @return string 文字列
+     */
     public static function minutesToTime(int $minutes): string
     {
         return sprintf('%02d:%02d:00', intdiv($minutes, 60), $minutes % 60);

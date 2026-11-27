@@ -12,6 +12,8 @@ class ForceJsonResponse
      * API では Accept ヘッダーが無くても JSON を返す（バリデーション・認証・例外を JSON にするため）。
      *
      * @param  Closure(Request): (Response)  $next
+     * @param  Request  $request  リクエスト
+     * @return Response レスポンス
      */
     public function handle(Request $request, Closure $next): Response
     {

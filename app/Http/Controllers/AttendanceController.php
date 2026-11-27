@@ -14,6 +14,9 @@ class AttendanceController extends Controller
 {
     /**
      * 打刻画面を表示する。
+     *
+     * @param  Request  $request  リクエスト
+     * @return View 表示する画面
      */
     public function index(Request $request): View
     {
@@ -29,6 +32,9 @@ class AttendanceController extends Controller
     /**
      * 押したボタン（出勤／休憩入／休憩戻／退勤）に応じて時刻を記録する。
      * 今の勤務状態で押せないボタンが送られた場合は何もしない。
+     *
+     * @param  Request  $request  リクエスト
+     * @return RedirectResponse リダイレクト
      */
     public function store(Request $request): RedirectResponse
     {
@@ -64,6 +70,10 @@ class AttendanceController extends Controller
 
     /**
      * 自分の勤怠を1か月分表示する。
+     *
+     * @param  Request  $request  リクエスト
+     * @param  MonthlyAttendanceService  $service  処理を行うサービス
+     * @return View 表示する画面
      */
     public function list(Request $request, MonthlyAttendanceService $service): View
     {
@@ -79,6 +89,11 @@ class AttendanceController extends Controller
 
     /**
      * 自分の勤怠の詳細を表示する。管理者は管理者用の詳細画面へ移動する。
+     *
+     * @param  Request  $request  リクエスト
+     * @param  int  $id  対象のID
+     * @param  AttendanceDetailService  $service  処理を行うサービス
+     * @return View|RedirectResponse 表示する画面、または管理者用画面へのリダイレクト
      */
     public function show(Request $request, int $id, AttendanceDetailService $service): View|RedirectResponse
     {

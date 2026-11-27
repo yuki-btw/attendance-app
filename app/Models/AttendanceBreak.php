@@ -18,6 +18,11 @@ class AttendanceBreak extends Model
         'break_out',
     ];
 
+    /**
+     * この休憩が属する勤怠。
+     *
+     * @return BelongsTo
+     */
     public function attendanceRecord(): BelongsTo
     {
         return $this->belongsTo(AttendanceRecord::class);

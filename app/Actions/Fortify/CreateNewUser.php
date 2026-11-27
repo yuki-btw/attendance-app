@@ -14,6 +14,7 @@ class CreateNewUser implements CreatesNewUsers
      * RegisterRequest のルールで検証し、一般ユーザーを登録する。
      *
      * @param  array<string, string>  $input
+     * @return User
      */
     public function create(array $input): User
     {

@@ -15,6 +15,11 @@ class StaffAttendanceController extends Controller
 {
     /**
      * 選んだスタッフの勤怠を1か月分表示する。
+     *
+     * @param  Request  $request  リクエスト
+     * @param  int  $id  対象のID
+     * @param  MonthlyAttendanceService  $service  処理を行うサービス
+     * @return View 表示する画面
      */
     public function index(Request $request, int $id, MonthlyAttendanceService $service): View
     {
@@ -32,6 +37,10 @@ class StaffAttendanceController extends Controller
 
     /**
      * 選んだスタッフ・月の勤怠一覧を、ヘッダー行付き・BOM付きUTF-8のCSVでダウンロードする。
+     *
+     * @param  ExportRequest  $request  リクエスト
+     * @param  MonthlyAttendanceService  $service  処理を行うサービス
+     * @return StreamedResponse CSV ファイルのダウンロード
      */
     public function export(ExportRequest $request, MonthlyAttendanceService $service): StreamedResponse
     {

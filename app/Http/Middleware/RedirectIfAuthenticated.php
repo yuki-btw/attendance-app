@@ -11,20 +11,23 @@ use Symfony\Component\HttpFoundation\Response;
 class RedirectIfAuthenticated
 {
     /**
-     * Handle an incoming request.
+     * ログイン済みのユーザーを、一般は打刻画面・管理者は勤怠一覧（管理者）へ移動する。
      *
-     * @param  Closure(Request): (Response)  $next
+     * @param  Request  $request  リクエスト
+     * @param  Closure(Request): (Response)  $next  次の処理
+     * @param  string  ...$guards  確認するガード
+     * @return Response レスポンス
      */
     public function handle(Request $request, Closure $next, string ...$guards): Response
     {
-        $guards = empty($guards) ? [null] : $guards;
+        $authenticatedUser = collect($guards ?: [null])
+            ->map(fn (?string $guard) => Auth::guard($guard)->user())
+            ->first(fn ($user): bool => $user !== null);
 
-        foreach ($guards as $guard) {
-            if (Auth::guard($guard)->check()) {
-                return Auth::guard($guard)->user()->isAdmin()
-                    ? redirect('/admin/attendance/list')
-                    : redirect(RouteServiceProvider::HOME);
-            }
+        if ($authenticatedUser) {
+            return $authenticatedUser->isAdmin()
+                ? redirect('/admin/attendance/list')
+                : redirect(RouteServiceProvider::HOME);
         }
 
         return $next($request);

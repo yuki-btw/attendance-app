@@ -12,6 +12,7 @@ class LogoutResponse implements LogoutResponseContract
      * 管理者ログアウトなら管理者ログイン画面へ、それ以外は一般ログイン画面へ移動する。
      *
      * @param  Request  $request
+     * @return RedirectResponse リダイレクト
      */
     public function toResponse($request): RedirectResponse
     {

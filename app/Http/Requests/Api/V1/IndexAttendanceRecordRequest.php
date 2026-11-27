@@ -6,6 +6,11 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class IndexAttendanceRecordRequest extends FormRequest
 {
+    /**
+     * リクエストを許可する（一覧は認証不要）。
+     *
+     * @return bool 判定結果
+     */
     public function authorize(): bool
     {
         return true;

@@ -10,6 +10,8 @@ class UpdateAttendanceRecordRequest extends FormRequest
 {
     /**
      * 本人（または管理者）のみ更新できる。権限が無ければ 403 になる。
+     *
+     * @return bool 判定結果
      */
     public function authorize(): bool
     {
@@ -56,6 +58,11 @@ class UpdateAttendanceRecordRequest extends FormRequest
         ];
     }
 
+    /**
+     * ルートで指定された更新対象の勤怠を返す。
+     *
+     * @return AttendanceRecord
+     */
     private function attendanceRecord(): AttendanceRecord
     {
         return $this->route('attendanceRecord');

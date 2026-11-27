@@ -14,6 +14,9 @@ class StampCorrectionRequestController extends Controller
 {
     /**
      * 修正申請の内容を表示する。
+     *
+     * @param  int  $attendance_correct_request_id  修正申請のID
+     * @return View 表示する画面
      */
     public function show(int $attendance_correct_request_id): View
     {
@@ -27,6 +30,10 @@ class StampCorrectionRequestController extends Controller
 
     /**
      * 修正申請を承認し、一般ユーザーの勤怠を申請内容で更新する。
+     *
+     * @param  int  $attendance_correct_request_id  修正申請のID
+     * @param  AttendanceCorrectionService  $service  処理を行うサービス
+     * @return RedirectResponse リダイレクト
      */
     public function approve(int $attendance_correct_request_id, AttendanceCorrectionService $service): RedirectResponse
     {

@@ -13,6 +13,7 @@ class LoginResponse implements LoginResponseContract
      * メール認証が済んでいない一般ユーザーはメール認証誘導画面へ移動する。
      *
      * @param  Request  $request
+     * @return RedirectResponse リダイレクト
      */
     public function toResponse($request): RedirectResponse
     {
