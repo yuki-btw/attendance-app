@@ -30,7 +30,7 @@ Route::prefix('admin')->group(function () {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->middleware('auth');
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('general')->group(function () {
         Route::get('/attendance', [AttendanceController::class, 'index']);
         Route::post('/attendance', [AttendanceController::class, 'store']);
@@ -52,6 +52,8 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     Route::post('/attendance/{id}', [AdminAttendanceController::class, 'update'])->whereNumber('id');
     Route::get('/staff/list', [StaffController::class, 'index']);
 });
+
+Route::post('/export', [StaffAttendanceController::class, 'export'])->middleware(['auth', 'admin']);
 
 Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/stamp_correction_request/approve/{attendance_correct_request_id}', [AdminStampCorrectionRequestController::class, 'show'])

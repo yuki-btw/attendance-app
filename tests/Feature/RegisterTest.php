@@ -70,7 +70,7 @@ class RegisterTest extends TestCase
     {
         $response = $this->post('/register', $this->validInput());
 
-        $response->assertRedirect('/attendance');
+        $response->assertRedirect('/email/verify');
         $this->assertDatabaseHas('users', [
             'name' => 'テスト 太郎',
             'email' => 'test@example.com',
