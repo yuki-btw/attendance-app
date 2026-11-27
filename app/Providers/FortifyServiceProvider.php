@@ -42,6 +42,8 @@ class FortifyServiceProvider extends ServiceProvider
 
         Fortify::registerView(fn () => view('user.register'));
 
+        Fortify::verifyEmailView(fn () => view('auth.verify-email'));
+
         Fortify::loginView(fn () => view(request()->is('admin/login') ? 'admin.admin-login' : 'user.user-login'));
 
         Fortify::authenticateUsing(function (Request $request): ?User {

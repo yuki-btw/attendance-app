@@ -9,12 +9,12 @@ use Laravel\Fortify\Contracts\RegisterResponse as RegisterResponseContract;
 class RegisterResponse implements RegisterResponseContract
 {
     /**
-     * 会員登録後は打刻画面へ移動する。
+     * 会員登録後はメール認証誘導画面へ移動する。
      *
      * @param  Request  $request
      */
     public function toResponse($request): RedirectResponse
     {
-        return redirect('/attendance');
+        return redirect('/email/verify');
     }
 }
