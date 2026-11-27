@@ -6,6 +6,11 @@ use Laravel\Fortify\Http\Requests\LoginRequest as FortifyLoginRequest;
 
 class LoginRequest extends FortifyLoginRequest
 {
+    /**
+     * リクエストを許可する。
+     *
+     * @return bool 判定結果
+     */
     public function authorize(): bool
     {
         return true;

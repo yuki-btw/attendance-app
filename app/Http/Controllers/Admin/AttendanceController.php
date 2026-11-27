@@ -17,6 +17,9 @@ class AttendanceController extends Controller
 {
     /**
      * その日の全一般ユーザーの勤怠を一覧表示する。
+     *
+     * @param  Request  $request  リクエスト
+     * @return View 表示する画面
      */
     public function index(Request $request): View
     {
@@ -36,6 +39,10 @@ class AttendanceController extends Controller
 
     /**
      * 勤怠の詳細を表示する。
+     *
+     * @param  int  $id  対象のID
+     * @param  AttendanceDetailService  $service  処理を行うサービス
+     * @return View 表示する画面
      */
     public function show(int $id, AttendanceDetailService $service): View
     {
@@ -49,6 +56,11 @@ class AttendanceController extends Controller
 
     /**
      * 勤怠を直接修正する（承認は不要）。
+     *
+     * @param  AttendanceCorrectionRequest  $request  リクエスト
+     * @param  int  $id  対象のID
+     * @param  AttendanceCorrectionService  $service  処理を行うサービス
+     * @return RedirectResponse リダイレクト
      */
     public function update(AttendanceCorrectionRequest $request, int $id, AttendanceCorrectionService $service): RedirectResponse
     {
@@ -67,6 +79,9 @@ class AttendanceController extends Controller
 
     /**
      * クエリ文字列の日付（Y-m-d）を解釈し、不正・未指定なら今日を返す。
+     *
+     * @param  ?string  $date  日付
+     * @return Carbon 日付
      */
     private function resolveDate(?string $date): Carbon
     {

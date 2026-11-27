@@ -7,6 +7,7 @@
 
 - 一般ユーザー：会員登録／ログイン／打刻（出勤・休憩入・休憩戻・退勤）／月別勤怠一覧／勤怠詳細と修正申請／申請一覧
 - 管理者：ログイン／日次勤怠一覧／勤怠詳細と直接修正／スタッフ一覧／スタッフ別月次勤怠一覧／修正申請の一覧と承認
+- ★応用：メール認証（Mailpit）／スタッフ別勤怠の CSV 出力／マイ勤怠レポート（/attendance/report）／公開 API（Sanctum 認証）
 
 ## 使用技術
 
@@ -15,7 +16,8 @@
 | PHP | 8.2 |
 | Laravel | 10.x |
 | MySQL | 8.4 |
-| Laravel Fortify | 1.x（認証） |
+| Laravel Fortify | 1.x（認証・メール認証） |
+| Laravel Sanctum | 3.x（公開 API の認証。Laravel 10 標準） |
 | Laravel Sail | Docker 開発環境 |
 | Mailpit | メール確認 |
 | phpMyAdmin | DB 確認 |
@@ -76,6 +78,7 @@ cp .env.example .env
 | 管理者 | user3@example.com | password | http://localhost/admin/login |
 
 - 一般ユーザーは `/login`、管理者は `/admin/login` からのみログインできます。
+- シーダーのユーザーはメール認証済みです。自分で会員登録したユーザーは、Mailpit に届くメールで認証するまで打刻画面に入れません。
 - user1 には過去 6 か月分の勤怠データ（休憩付き）、user2・user3 には直近 3 か月分の勤怠データが入っています。
 
 ## URL
@@ -87,11 +90,47 @@ cp .env.example .env
 | phpMyAdmin | http://localhost:8080 |
 | Mailpit | http://localhost:8025 |
 
+
+## 公開 API（★）
+
+ベース URL：`http://localhost/api/v1`（常に JSON を返します）
+
+| メソッド | パス | 認証 | 内容 | 成功時 |
+|---|---|---|---|---|
+| GET | /attendance-records | 不要 | 勤怠一覧（`user_id`・`date`・`month`・`page`・`per_page`（既定 20・最大 100）） | 200 |
+| GET | /attendance-records/{attendanceRecord} | 不要 | 勤怠詳細（ユーザー・休憩・修正申請を含む） | 200 |
+| POST | /attendance-records | 必要 | 認証ユーザーの勤怠を登録 | 201 |
+| PUT / PATCH | /attendance-records/{attendanceRecord} | 必要（本人または管理者） | 勤怠を部分更新 | 200 |
+| DELETE | /attendance-records/{attendanceRecord} | 必要（本人または管理者） | 勤怠を削除 | 204 |
+
+エラー応答：存在しない ID は 404 `{"error": "勤怠情報が見つかりませんでした。"}`、他人の勤怠の更新・削除は 403 `{"error": "この操作を実行する権限がありません。"}`、未認証は 401 `{"message": "Unauthenticated."}`、入力不正は 422（`errors` に日本語メッセージ）。
+
+書き込み系は Sanctum のトークンが必要です。トークンは次のように発行し、`Authorization: Bearer <トークン>` ヘッダーで送ります。
+
+```bash
+./vendor/bin/sail artisan tinker --execute="echo App\Models\User::where('email', 'user1@example.com')->first()->createToken('api')->plainTextToken;"
+
+curl -X POST http://localhost/api/v1/attendance-records \
+  -H "Authorization: Bearer <トークン>" -H "Accept: application/json" \
+  -d "date=2026-12-01" -d "clock_in=09:00:00" -d "clock_out=18:00:00"
+```
+
+## その他の応用機能（★）
+
+| 機能 | URL | 内容 |
+|---|---|---|
+| メール認証 | /email/verify | 会員登録後・未認証ログイン時に表示。「認証メールを再送する」で再送。メールは Mailpit で確認 |
+| マイ勤怠レポート | /attendance/report | 過去 6 か月の総労働・総残業・平均、月次推移、今月の遅刻・早退・長時間労働（一般ユーザー） |
+| CSV 出力 | POST /export | スタッフ別勤怠一覧の「CSV出力」。BOM 付き UTF-8、列は 日付・出勤・退勤・休憩・合計 |
+
+user1 のレポート期待値：総労働 744 時間／総残業 10 時間／平均 8 時間 5 分／今月の遅刻 2 回・早退 1 回・長時間労働 1 日。
+
 ## ER 図
 
 ```mermaid
 erDiagram
     users ||--o{ attendance_records : "1人が複数の勤怠を持つ"
+    users ||--o{ personal_access_tokens : "1人が複数のAPIトークンを持つ（tokenable）"
     users ||--o{ applications : "1人が複数の修正申請を持つ"
     attendance_records ||--o{ breaks : "1件の勤怠が複数の休憩を持つ"
     attendance_records ||--o{ applications : "1件の勤怠が複数の修正申請を持つ"
@@ -150,6 +189,19 @@ erDiagram
         unsigned_bigint application_id FK
         time break_in
         time break_out
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    personal_access_tokens {
+        unsigned_bigint id PK
+        varchar tokenable_type "morphs（users を指す）"
+        unsigned_bigint tokenable_id
+        varchar name
+        varchar token UK "64文字"
+        text abilities
+        timestamp last_used_at
+        timestamp expires_at
         timestamp created_at
         timestamp updated_at
     }

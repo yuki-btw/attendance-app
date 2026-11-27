@@ -33,16 +33,31 @@ class Application extends Model
         'new_date' => 'date',
     ];
 
+    /**
+     * 申請したユーザー。
+     *
+     * @return BelongsTo
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * 修正の対象になる勤怠。
+     *
+     * @return BelongsTo
+     */
     public function attendanceRecord(): BelongsTo
     {
         return $this->belongsTo(AttendanceRecord::class);
     }
 
+    /**
+     * 申請に含まれる修正後の休憩（休憩開始の早い順）。
+     *
+     * @return HasMany
+     */
     public function proposalBreaks(): HasMany
     {
         return $this->hasMany(ProposalBreak::class)->orderBy('break_in');
@@ -50,6 +65,8 @@ class Application extends Model
 
     /**
      * 申請の出勤時刻を H:i 形式で返す。
+     *
+     * @return Attribute アクセサ
      */
     protected function newClockIn(): Attribute
     {
@@ -60,6 +77,8 @@ class Application extends Model
 
     /**
      * 申請の退勤時刻を H:i 形式で返す。
+     *
+     * @return Attribute アクセサ
      */
     protected function newClockOut(): Attribute
     {

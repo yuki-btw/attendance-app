@@ -13,6 +13,9 @@ class MonthlyAttendanceService
 
     /**
      * クエリ文字列の年月（Y-m）を解釈し、不正・未指定なら当月の1日を返す。
+     *
+     * @param  ?string  $yearMonth  年月（Y-m）
+     * @return Carbon 日付
      */
     public function resolveMonth(?string $yearMonth): Carbon
     {
@@ -27,6 +30,8 @@ class MonthlyAttendanceService
      * 指定ユーザーの1か月分の勤怠を、月の1日〜末日の全日分の配列にして返す。
      * 勤怠のない日は各項目を空文字にする。
      *
+     * @param  User  $user  対象のユーザー
+     * @param  Carbon  $month  対象月
      * @return array<int, array{id: int|string, date: string, clock_in: string, clock_out: string, total_break_time: string, total_time: string}>
      */
     public function formatMonth(User $user, Carbon $month): array
@@ -55,6 +60,9 @@ class MonthlyAttendanceService
 
     /**
      * 日付を「2026年11月5日(木)」の形式にする。
+     *
+     * @param  Carbon  $date  日付
+     * @return string 文字列
      */
     public static function formatJapaneseDate(Carbon $date): string
     {
@@ -63,6 +71,9 @@ class MonthlyAttendanceService
 
     /**
      * 時刻（H:i:s）を H:i にする。空なら空文字を返す。
+     *
+     * @param  ?string  $time  時刻
+     * @return string 文字列
      */
     public static function toHourMinute(?string $time): string
     {

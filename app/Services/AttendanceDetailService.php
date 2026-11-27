@@ -13,6 +13,8 @@ class AttendanceDetailService
      * 勤怠詳細画面に渡す配列を作る。
      * 承認待ちの申請があれば申請内容を、バリデーションエラーで戻ってきた場合は入力内容を表示する。
      *
+     * @param  AttendanceRecord  $record  対象の勤怠
+     * @param  ?Application  $pendingApplication  承認待ちの申請（なければ null）
      * @return array{id: int, year: string, date: string, clock_in: string, clock_out: string, breaks: array<int, array{break_in: string, break_out: string}>, comment: ?string}
      */
     public function format(AttendanceRecord $record, ?Application $pendingApplication = null): array

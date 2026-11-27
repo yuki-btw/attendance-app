@@ -17,6 +17,9 @@ class StampCorrectionRequestController extends Controller
 {
     /**
      * 申請一覧を表示する。管理者は全一般ユーザーの申請、一般ユーザーは自分の申請を表示する。
+     *
+     * @param  Request  $request  リクエスト
+     * @return View 表示する画面
      */
     public function index(Request $request): View
     {
@@ -48,6 +51,11 @@ class StampCorrectionRequestController extends Controller
     /**
      * 勤怠詳細の「修正」ボタンの処理。
      * 一般ユーザーは修正申請を「承認待ち」で登録し、管理者は勤怠を直接修正する。
+     *
+     * @param  AttendanceCorrectionRequest  $request  リクエスト
+     * @param  int  $id  対象のID
+     * @param  AttendanceCorrectionService  $service  処理を行うサービス
+     * @return RedirectResponse リダイレクト
      */
     public function store(AttendanceCorrectionRequest $request, int $id, AttendanceCorrectionService $service): RedirectResponse
     {
@@ -92,6 +100,11 @@ class StampCorrectionRequestController extends Controller
 
     /**
      * 申請した日の勤怠詳細画面を表示する。
+     *
+     * @param  Request  $request  リクエスト
+     * @param  int  $id  対象のID
+     * @param  AttendanceDetailService  $service  処理を行うサービス
+     * @return View 表示する画面
      */
     public function show(Request $request, int $id, AttendanceDetailService $service): View
     {

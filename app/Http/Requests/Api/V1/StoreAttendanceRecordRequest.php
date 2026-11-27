@@ -7,6 +7,11 @@ use Illuminate\Validation\Rule;
 
 class StoreAttendanceRecordRequest extends FormRequest
 {
+    /**
+     * リクエストを許可する（認証は auth:sanctum で行う）。
+     *
+     * @return bool 判定結果
+     */
     public function authorize(): bool
     {
         return true;

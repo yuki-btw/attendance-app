@@ -12,6 +12,7 @@ class RegisterResponse implements RegisterResponseContract
      * 会員登録後はメール認証誘導画面へ移動する。
      *
      * @param  Request  $request
+     * @return RedirectResponse リダイレクト
      */
     public function toResponse($request): RedirectResponse
     {

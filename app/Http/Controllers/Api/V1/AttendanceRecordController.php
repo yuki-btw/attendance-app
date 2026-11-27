@@ -19,6 +19,9 @@ class AttendanceRecordController extends Controller
 
     /**
      * 勤怠の一覧を新しい日付順に返す。user_id・date・month で絞り込み、ページネーションする。
+     *
+     * @param  IndexAttendanceRecordRequest  $request  リクエスト
+     * @return AnonymousResourceCollection 勤怠のリソースの一覧
      */
     public function index(IndexAttendanceRecordRequest $request): AnonymousResourceCollection
     {
@@ -39,6 +42,9 @@ class AttendanceRecordController extends Controller
 
     /**
      * 勤怠の詳細（ユーザー・休憩・修正申請を含む）を返す。
+     *
+     * @param  AttendanceRecord  $attendanceRecord  対象の勤怠
+     * @return AttendanceRecordResource 勤怠のリソース
      */
     public function show(AttendanceRecord $attendanceRecord): AttendanceRecordResource
     {
@@ -47,6 +53,9 @@ class AttendanceRecordController extends Controller
 
     /**
      * 認証ユーザーの勤怠として登録する。
+     *
+     * @param  StoreAttendanceRecordRequest  $request  リクエスト
+     * @return JsonResponse JSON レスポンス
      */
     public function store(StoreAttendanceRecordRequest $request): JsonResponse
     {
@@ -60,6 +69,10 @@ class AttendanceRecordController extends Controller
 
     /**
      * 送られてきた項目だけを更新する。
+     *
+     * @param  UpdateAttendanceRecordRequest  $request  リクエスト
+     * @param  AttendanceRecord  $attendanceRecord  対象の勤怠
+     * @return AttendanceRecordResource 勤怠のリソース
      */
     public function update(UpdateAttendanceRecordRequest $request, AttendanceRecord $attendanceRecord): AttendanceRecordResource
     {
@@ -71,6 +84,10 @@ class AttendanceRecordController extends Controller
 
     /**
      * 勤怠を削除する。本人（または管理者）のみ可能。
+     *
+     * @param  Request  $request  リクエスト
+     * @param  AttendanceRecord  $attendanceRecord  対象の勤怠
+     * @return JsonResponse JSON レスポンス
      */
     public function destroy(Request $request, AttendanceRecord $attendanceRecord): JsonResponse
     {
