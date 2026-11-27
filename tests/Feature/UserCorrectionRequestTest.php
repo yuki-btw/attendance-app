@@ -173,4 +173,35 @@ class UserCorrectionRequestTest extends TestCase
 
         $this->assertDatabaseCount('proposal_breaks', 1);
     }
+
+    public function test_time_input_variations_are_accepted_and_normalized(): void
+    {
+        $this->postCorrection($this->validInput([
+            'new_clock_in' => '９：３０',
+            'new_clock_out' => '18:30:00',
+            'new_break_in' => ['9:45', '', ''],
+            'new_break_out' => ['10:00:00', '', ''],
+        ]))->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('applications', ['new_clock_in' => '09:30:00', 'new_clock_out' => '18:30:00']);
+        $this->assertDatabaseHas('proposal_breaks', ['break_in' => '09:45:00', 'break_out' => '10:00:00']);
+    }
+
+    public function test_error_disappears_when_a_correct_value_is_sent_after_an_error(): void
+    {
+        $this->postCorrection($this->validInput(['new_clock_in' => '19:00']))
+            ->assertSessionHasErrors('new_clock_in');
+
+        $this->postCorrection($this->validInput(['new_clock_in' => '9:00']))
+            ->assertSessionHasNoErrors();
+        $this->get('/attendance/'.$this->record->id)->assertDontSee('出勤時間もしくは退勤時間が不適切な値です');
+    }
+
+    public function test_invalid_time_is_still_rejected(): void
+    {
+        $this->postCorrection($this->validInput(['new_clock_in' => '25:00']))
+            ->assertSessionHasErrors(['new_clock_in' => '出勤時間もしくは退勤時間が不適切な値です']);
+        $this->postCorrection($this->validInput(['new_clock_out' => 'abc']))
+            ->assertSessionHasErrors('new_clock_out');
+    }
 }
