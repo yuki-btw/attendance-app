@@ -17,6 +17,43 @@ class AttendanceCorrectionRequest extends FormRequest
     }
 
     /**
+     * 時刻の入力ゆれ（9:00・全角の０９：００・秒付きの 09:00:00）を HH:MM に揃えてから検証する。
+     * 時刻として読み取れない値はそのまま残し、バリデーションでエラーにする。
+     */
+    protected function prepareForValidation(): void
+    {
+        $normalizeAll = fn (mixed $times): mixed => is_array($times)
+            ? collect($times)->map(fn (mixed $time): mixed => self::normalizeTime($time))->all()
+            : $times;
+
+        $this->merge(array_filter([
+            'new_clock_in' => self::normalizeTime($this->input('new_clock_in')),
+            'new_clock_out' => self::normalizeTime($this->input('new_clock_out')),
+            'new_break_in' => $normalizeAll($this->input('new_break_in')),
+            'new_break_out' => $normalizeAll($this->input('new_break_out')),
+        ], fn (mixed $value): bool => $value !== null));
+    }
+
+    /**
+     * 時刻の文字列を HH:MM に整える。時刻の形式でなければ元の値を返す。
+     *
+     * @param  mixed  $time  入力された時刻
+     * @return mixed 整えた時刻（HH:MM）、または元の値
+     */
+    private static function normalizeTime(mixed $time): mixed
+    {
+        if (! is_string($time)) {
+            return $time;
+        }
+
+        $half = trim(str_replace('：', ':', mb_convert_kana($time, 'n')));
+
+        return preg_match('/^(\d{1,2}):(\d{2})(?::\d{2})?$/', $half, $matches)
+            ? sprintf('%02d:%s', $matches[1], $matches[2])
+            : $time;
+    }
+
+    /**
      * @return array<string, array<int, string>>
      */
     public function rules(): array
